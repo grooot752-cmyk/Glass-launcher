@@ -1,0 +1,189 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Glass Launcher</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{height:100%;overflow:hidden;background:#000;color:#fff;font:15px/1.3 Roboto,system-ui,sans-serif}
+#wall{position:fixed;inset:-12%;background:#1b1038;background:var(--w);animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4%,3%) scale(1.1) rotate(3deg)}}
+.glass{background:linear-gradient(145deg,rgba(255,255,255,.3),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.28);box-shadow:inset 0 1.5px 0 rgba(255,255,255,.55),0 10px 30px rgba(0,0,0,.22)}
+#sb{position:fixed;top:0;left:0;right:0;height:38px;padding:10px 22px 0;display:flex;font-weight:600;font-size:14px;z-index:5}
+#sb span{flex:1}#ind{text-align:right}
+#pages{position:fixed;top:38px;bottom:128px;left:0;right:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x;scrollbar-width:none}
+#pages::-webkit-scrollbar{display:none}
+.pg{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:min-content;gap:20px 0;padding:8px 4px;align-content:start}
+.ap{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11.5px;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.ap img,.ap i{width:58px;height:58px;border-radius:var(--r);display:grid;place-items:center;font:600 24px system-ui;font-style:normal;box-shadow:0 6px 16px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .3s cubic-bezier(.2,1.7,.4,1)}
+.ap:active img,.ap:active i{transform:scale(.85)}
+.ap span{max-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.boot .ap{animation:pop .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(var(--i)*24ms)}
+@keyframes pop{from{opacity:0;transform:scale(.3) translateY(40px)}}
+.edit .ap{animation:wig .25s ease-in-out infinite alternate}
+@keyframes wig{from{transform:rotate(-2.4deg)}to{transform:rotate(2.4deg)}}
+.x{display:none;position:absolute;top:-6px;left:8px;width:20px;height:20px;border-radius:50%;background:#666;text-align:center;line-height:20px;font-size:14px;z-index:2}
+.edit .x{display:block}#all .x{display:none!important}#all .ap{animation:none!important}
+.wg{grid-column:1/-1;margin:0 14px 4px;border-radius:var(--r);padding:14px 22px;display:flex;justify-content:space-between;align-items:center}
+#tm{font-size:52px;font-weight:200;letter-spacing:-2px}#dt{opacity:.85}#bt{font-size:18px;font-weight:600}
+#dots{position:fixed;bottom:112px;left:0;right:0;display:flex;justify-content:center;gap:7px}
+#dots b{display:block;width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.4);transition:.3s}#dots b.on{width:18px;background:#fff}
+#dock{position:fixed;left:14px;right:14px;bottom:14px;height:86px;border-radius:36px;display:flex;justify-content:space-around;align-items:center;z-index:4}
+#dock span{display:none}
+.ret #pages,.ret #dock{animation:ret .5s cubic-bezier(.2,1,.3,1)}
+@keyframes ret{from{transform:scale(1.1);opacity:.2}}
+.pn{position:fixed;left:0;right:0;top:0;z-index:20;padding:46px 16px 22px;border-radius:0 0 38px 38px;max-height:90%;overflow-y:auto;touch-action:pan-y;transform:translateY(-106%);transition:transform .55s cubic-bezier(.2,1.15,.3,1);background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,.05)),rgba(15,15,30,.5)}
+.pn.on{transform:none}
+#scrim{position:fixed;inset:0;z-index:15;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .4s}#scrim.on{opacity:1;pointer-events:auto}
+h2{font-size:26px;font-weight:700;margin-bottom:10px}
+.tg{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;text-align:center;font-size:11.5px;margin-bottom:16px}
+.t{width:100%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-size:24px;margin-bottom:6px;background:rgba(255,255,255,.18);transition:.3s cubic-bezier(.2,1.6,.4,1)}
+.t.on{background:#fff;box-shadow:0 0 26px rgba(255,255,255,.65);transform:scale(1.06)}
+input[type=range]{-webkit-appearance:none;appearance:none;display:block;width:100%;height:48px;margin-bottom:12px;border-radius:24px;outline:0;background:linear-gradient(#fff,#fff) 0 0/var(--v,50%) 100% no-repeat,rgba(255,255,255,.2)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:0;height:0}
+.btn,.nt{border-radius:24px;padding:14px 16px;margin-top:10px;text-align:center}
+.nt{display:flex;gap:12px;align-items:center;text-align:left}
+.nt img,.nt i{width:38px;height:38px;border-radius:var(--r);flex:none;display:grid;place-items:center;font-style:normal;font-weight:600}
+.nt>div{overflow:hidden}.nt>div>div{opacity:.85;font-size:13px;max-height:2.7em;overflow:hidden}
+.em{text-align:center;opacity:.7;margin:20px}
+#dr{position:fixed;inset:0;z-index:12;padding-top:46px;display:flex;flex-direction:column;background:rgba(12,12,24,.55);-webkit-backdrop-filter:blur(34px);backdrop-filter:blur(34px);transform:translateY(100%);transition:transform .5s cubic-bezier(.2,1,.3,1)}
+#dr.on{transform:none}
+#q{margin:4px 16px 8px;height:44px;border:0;border-radius:22px;padding:0 18px;color:#fff;font-size:16px;outline:0;-webkit-user-select:text;user-select:text}
+#q::placeholder{color:rgba(255,255,255,.6)}
+#all{flex:1;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:20px 0;padding:12px 4px 30px;align-content:start;touch-action:pan-y}
+#toast{position:fixed;left:50%;bottom:122px;transform:translate(-50%,20px);padding:10px 18px;border-radius:20px;opacity:0;transition:.35s;z-index:40;pointer-events:none;white-space:nowrap}#toast.on{opacity:1;transform:translate(-50%,0)}
+.zm{position:fixed;z-index:50;object-fit:cover;background:#222;transition:all .38s cubic-bezier(.3,.9,.3,1)}
+.hi{grid-column:1/-1;margin:0 14px 4px;border-radius:var(--r);display:flex;align-items:center;gap:12px;padding:10px 12px}
+.boot .hi{animation:pop .7s cubic-bezier(.2,1.5,.4,1) both}
+#av{flex:none;width:56px;height:56px;border-radius:var(--r);background:linear-gradient(135deg,#ff7ab8,#6a5cff) center/cover;border:2px solid rgba(255,255,255,.75);box-shadow:0 6px 18px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.6);display:grid;place-items:center;font:700 24px system-ui;transition:transform .3s cubic-bezier(.2,1.7,.4,1)}
+#av:active{transform:scale(.88)}
+#gr{font-size:13px;opacity:.85;text-shadow:0 1px 4px rgba(0,0,0,.4)}
+.nr{font-size:26px;font-weight:700;letter-spacing:-.5px;text-shadow:0 1px 6px rgba(0,0,0,.4);white-space:nowrap}
+#hn{background:none;border:0;border-bottom:1px dashed transparent;color:#fff;font:inherit;letter-spacing:inherit;outline:0;padding:0;-webkit-user-select:text;user-select:text;min-width:2ch;max-width:62vw;text-shadow:inherit}
+#hn:focus{border-bottom-color:rgba(255,255,255,.7)}
+:root{--r:12px}</style></head><body class="boot">
+<div id="wall"></div>
+<div id="sb"><span id="st"></span><span id="ind"></span></div>
+<div id="pages"></div><div id="dots"></div><div id="dock" class="glass"></div>
+<div id="scrim"></div><div id="nc" class="pn"></div><div id="cc" class="pn"></div>
+<div id="dr"><input id="q" class="glass" placeholder="Search apps" autocomplete="off"><div id="all"></div></div>
+<div id="toast" class="glass"></div>
+<script>
+const A=window.Android,$=s=>document.querySelector(s),B=document.body;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const H=(c,h)=>{const e=document.createElement('div');e.className=c;e.innerHTML=h;return e};
+const W=['radial-gradient(60% 50% at 20% 18%,#ff7ab8,transparent),radial-gradient(60% 60% at 85% 30%,#6a5cff,transparent),radial-gradient(70% 60% at 50% 98%,#00d4c8,transparent),#1b1038',
+'radial-gradient(60% 50% at 80% 15%,#ffb347,transparent),radial-gradient(70% 60% at 15% 70%,#ff4d6d,transparent),radial-gradient(60% 60% at 90% 92%,#7a1fa2,transparent),#2a0f2e',
+'radial-gradient(60% 50% at 25% 15%,#38f9d7,transparent),radial-gradient(60% 60% at 85% 55%,#2b6cff,transparent),radial-gradient(70% 60% at 30% 100%,#0a2a6b,transparent),#04122e'];
+const demo=['Phone','Messages','Camera','Chrome','Maps','Photos','Music','Clock','Notes','Mail','Files','Settings','Weather','Store','Games','Wallet','Calendar','Video','Calc','Health'].map(n=>({pkg:'demo.'+n,name:n}));
+let wp=0,hid=[],apps=[],lp=0,zm=null,last='',sx=0,sy=0,nm='Eshwar',pic='';
+try{wp=+localStorage.w||0;hid=JSON.parse(localStorage.h||'[]');nm=localStorage.n||nm;pic=localStorage.p||''}catch(e){}
+const sv=()=>{try{localStorage.h=JSON.stringify(hid);localStorage.w=wp;localStorage.n=nm;localStorage.p=pic}catch(e){}};
+const paint=()=>{$('#wall').style.setProperty('--w',W[wp]);sv()};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)};
+const hue=s=>[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+const ico=a=>a.icon?`<img src="${a.icon}">`:`<i style="background:linear-gradient(145deg,hsl(${hue(a.name)},80%,62%),hsl(${(hue(a.name)+45)%360},75%,44%))">${esc((a.name||'?')[0])}</i>`;
+const dr=$('#dr'),all=$('#all'),q=$('#q'),nc=$('#nc'),cc=$('#cc'),sc=$('#scrim');
+const isOpen=()=>[dr,nc,cc].some(e=>e.classList.contains('on'));
+const shut=()=>{nc.classList.remove('on');cc.classList.remove('on');sc.classList.remove('on')};
+const panel=p=>{shut();p.classList.add('on');sc.classList.add('on');if(p==nc)nfill()};
+const undr=()=>{dr.classList.remove('on');q.blur()};
+const drawer=f=>{shut();q.value='';fillAll('');dr.classList.add('on');if(f)setTimeout(()=>q.focus(),380)};
+
+function tile(a,i){
+ const e=H('ap',ico(a)+`<span>${esc(a.name)}</span><b class="x">×</b>`);e.style.setProperty('--i',i);
+ let t;
+ e.ontouchstart=()=>{t=setTimeout(()=>{lp=1;B.classList.add('edit')},550)};
+ e.ontouchmove=()=>clearTimeout(t);
+ e.ontouchend=()=>{clearTimeout(t);setTimeout(()=>lp=0,350)};
+ e.onclick=ev=>{if(lp)return;
+  if(ev.target.className=='x'){hid.push(a.pkg);sv();render();return}
+  if(!B.classList.contains('edit'))go(a,e)};
+ return e}
+
+function go(a,e){
+ if(!A){toast('Preview: would open '+a.name);return}
+ const s=e.firstChild,r=s.getBoundingClientRect(),z=s.cloneNode(true);
+ z.className='zm';Object.assign(z.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:'12px'});
+ B.append(z);zm=z;z.offsetWidth;
+ Object.assign(z.style,{left:0,top:0,width:'100%',height:'100%',borderRadius:0,opacity:0});
+ setTimeout(()=>A.launch(a.pkg),260);
+ setTimeout(()=>{z.remove();if(zm==z)zm=null},800)}
+
+function fillAll(s){all.innerHTML='';apps.filter(a=>a.name.toLowerCase().includes(s.toLowerCase())).forEach((a,i)=>all.append(tile(a,i)))}
+q.oninput=()=>fillAll(q.value);
+
+const gr=()=>{const h=new Date().getHours();return h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Good night'};
+const fit=n=>{n.style.width=Math.max(2,n.value.length+.5)+'ch'};
+function paintHi(r){r=r||document;const a=r.querySelector('#av'),n=r.querySelector('#hn');if(!a)return;
+ a.style.backgroundImage=pic?`url("${pic}")`:'';a.textContent=pic?'':(nm[0]||'?').toUpperCase();
+ if(n!==document.activeElement)n.value=nm;fit(n);r.querySelector('#gr').textContent=gr()}
+function hello(){
+ const e=H('hi glass','<div id="av"></div><div><div id="gr"></div><div class="nr">Hi, <input id="hn" maxlength="16" autocomplete="off"> 👋</div></div>');
+ const a=e.querySelector('#av'),n=e.querySelector('#hn');paintHi(e);
+ a.onclick=()=>A?A.pickImage():toast('Photo picker works in the app');
+ n.oninput=()=>{nm=n.value;sv();paintHi()};
+ n.onkeydown=ev=>{if(ev.key=='Enter')n.blur()};
+ n.onblur=()=>{if(!n.value.trim()){nm='Eshwar';sv()}paintHi()};
+ return e}
+window.setPic=d=>{pic=d;sv();paintHi()};
+function render(){
+ const vis=apps.filter(a=>!hid.includes(a.pkg)),dk=[];
+ [/phone|dial/i,/messag|sms/i,/camera/i,/chrome|browser|internet/i].forEach(r=>{const a=vis.find(x=>r.test(x.name)&&!dk.includes(x));if(a)dk.push(a)});
+ const P=$('#pages'),D=$('#dock');P.innerHTML='';D.innerHTML='';
+ const mk=()=>P.appendChild(H('pg',''));
+ mk().append(hello(),H('wg glass','<div><div id="tm"></div><div id="dt"></div></div><div id="bt"></div>'));
+ vis.filter(a=>!dk.includes(a)).forEach((a,i)=>{let pg=P.lastChild;if(pg.children.length>=(pg===P.firstChild?14:20))pg=mk();pg.append(tile(a,i))});
+ dk.forEach((a,i)=>D.append(tile(a,i)));
+ $('#dots').innerHTML=[...P.children].map(()=>'<b></b>').join('');
+ P.onscroll=()=>{const k=Math.round(P.scrollLeft/P.clientWidth);[...$('#dots').children].forEach((d,j)=>d.className=j==k?'on':'')};
+ P.onscroll();tick()}
+
+function tick(){
+ const d=new Date(),p=n=>('0'+n).slice(-2),t=p(d.getHours())+':'+p(d.getMinutes()),b=A?A.battery():84;
+ $('#st').textContent=t;$('#ind').textContent='📶 '+b+'%';
+ const g=$('#gr');if(g)g.textContent=gr();const m=$('#tm');if(m){m.textContent=t;$('#dt').textContent=d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});$('#bt').textContent='🔋 '+b+'%'}}
+setInterval(tick,15000);
+
+function nfill(){
+ let n=[],ok=true;
+ try{if(A){n=JSON.parse(A.notifs());ok=A.hasAccess()}else n=[{pkg:'',title:'Preview',text:'Install the APK to see your real notifications here.',key:'x'}]}catch(e){}
+ const s=JSON.stringify([n,ok]);if(s==last&&nc.innerHTML)return;last=s;
+ nc.innerHTML='<h2>Notifications</h2>'+(ok?'':'<div class="btn glass" id="ga">Allow notification access</div>')+
+  (n.length?n.map(x=>`<div class="nt glass" data-k="${esc(x.key)}" data-p="${esc(x.pkg)}">${ico(apps.find(a=>a.pkg==x.pkg)||{name:x.title||'?'})}<div><b>${esc(x.title)}</b><div>${esc(x.text)}</div></div></div>`).join('')+'<div class="btn glass" id="clr">Clear all</div>':ok?'<p class="em">All caught up</p>':'');
+ const g=$('#ga');if(g)g.onclick=()=>A&&A.access();
+ const c=$('#clr');if(c)c.onclick=()=>{A&&A.clear();last='';setTimeout(nfill,300)};
+ nc.querySelectorAll('.nt').forEach(e=>e.onclick=()=>{if(A){A.dismiss(e.dataset.k);if(e.dataset.p)A.launch(e.dataset.p)}shut();last=''})}
+setInterval(()=>nc.classList.contains('on')&&nfill(),2500);
+
+cc.innerHTML='<h2>Control Centre</h2><div class="tg">'+[['📶','Wi-Fi','wifi'],['🔵','Bluetooth','bt'],['🔦','Torch','fl'],['🖼','Wallpaper','wp']].map(([i,n,k])=>`<div><div class="t" data-k="${k}">${i}</div>${n}</div>`).join('')+'</div><input type="range" id="br" value="70"><input type="range" id="vl" value="50"><div class="btn glass" id="sg">⚙ Settings</div><div class="btn glass" id="rs">Reset layout</div>';
+cc.querySelectorAll('.t').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(k=='wp'){wp=(wp+1)%W.length;paint();return}const on=!t.classList.contains('on');t.classList.toggle('on',on);A&&A.toggle(k,on)});
+[['#br','brightness'],['#vl','volume']].forEach(([s,f])=>{const e=$(s),u=()=>e.style.setProperty('--v',e.value+'%');u();e.oninput=()=>{u();A&&A[f](+e.value)}});
+$('#sg').onclick=()=>A&&A.settings();$('#rs').onclick=()=>{hid=[];sv();render();toast('Layout reset')};
+sc.onclick=shut;$('#st').onclick=()=>panel(nc);$('#ind').onclick=()=>panel(cc);
+
+document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY},{passive:true});
+document.addEventListener('touchend',e=>{
+ const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+ if(Math.abs(dy)<80||Math.abs(dy)<Math.abs(dx)*1.5)return;
+ if(dr.classList.contains('on')){if(dy>0&&all.scrollTop<4)undr();return}
+ const p=document.querySelector('.pn.on');
+ if(p){if(dy<0&&p.scrollHeight<=p.clientHeight+4)shut();return}
+ if(B.classList.contains('edit'))return;
+ if(dy>0)sy<innerHeight*.2?panel(sx<innerWidth*.55?nc:cc):drawer(1);else drawer(0)
+},{passive:true});
+document.addEventListener('click',e=>{if(!e.target.closest('.ap'))B.classList.remove('edit')});
+document.oncontextmenu=()=>false;
+
+window.onBack=h=>{
+ if(zm){zm.remove();zm=null}
+ if(h){B.classList.add('ret');setTimeout(()=>B.classList.remove('ret'),500)}
+ if(B.classList.contains('edit'))B.classList.remove('edit');
+ else if(isOpen()){shut();undr()}
+ else if(h)$('#pages').scrollTo({left:0,behavior:'smooth'})};
+
+paint();
+setTimeout(()=>{
+ try{apps=A?JSON.parse(A.apps()):demo}catch(e){apps=demo}
+ apps.sort((a,b)=>a.name.localeCompare(b.name));render();
+ setTimeout(()=>B.classList.remove('boot'),2200);
+ if(A&&!A.hasAccess())toast('Pull down from the top-left to allow notifications')},80);
+</script></body></html>
